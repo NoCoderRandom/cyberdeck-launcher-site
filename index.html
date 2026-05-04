@@ -713,18 +713,19 @@
       min-width: 126px;
       max-width: 188px;
       grid-template-columns: 42px minmax(0, 1fr);
-      background: rgba(0, 0, 0, 0.84);
-      border-color: rgba(0, 229, 255, 0.4);
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
     }
 
     .app[data-mode="icons"] .node-label.bookmark .badge {
       width: 42px;
       height: 38px;
-      padding: 4px;
-      background:
-        linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent 40%),
-        #061009;
-      border-color: rgba(0, 229, 255, 0.62);
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
     }
 
     .app[data-mode="icons"] .node-label.bookmark .site-icon {
@@ -743,6 +744,30 @@
       display: grid;
       color: var(--cd-yellow);
       text-shadow: var(--glow-yellow);
+    }
+
+    .app[data-mode="icons"] .node-label.bookmark.is-selected,
+    .app[data-mode="icons"] .node-label.bookmark.is-hovered {
+      border: 0;
+      box-shadow: none;
+    }
+
+    .app[data-mode="icons"] .node-label.bookmark .text {
+      color: var(--cd-white);
+      font-weight: 800;
+      text-shadow:
+        0 0 3px #000,
+        0 0 8px rgba(0, 255, 0, 0.9),
+        0 0 18px rgba(0, 0, 0, 0.95);
+    }
+
+    .app[data-mode="icons"] .node-label.bookmark.is-selected .text,
+    .app[data-mode="icons"] .node-label.bookmark.is-hovered .text {
+      color: var(--cd-yellow);
+      text-shadow:
+        0 0 3px #000,
+        0 0 10px rgba(255, 255, 0, 0.95),
+        0 0 22px rgba(255, 255, 0, 0.38);
     }
 
     .node-label .text {
@@ -2630,6 +2655,8 @@
     }
 
     function drawBookmark(gl, entry, time, selected, hovered) {
+      if (state.mode === "icons") return;
+
       const item = entry.item;
       const bob = Math.sin(time * 0.0019 + entry.index * 0.7) * 0.05;
       const basePosition = [entry.position[0], entry.position[1] + bob, entry.position[2]];
@@ -2637,18 +2664,14 @@
       const glow = selected ? 0.36 : hovered ? 0.24 : 0.05;
       const yaw = entry.yaw + Math.sin(time * 0.00055 + entry.index) * 0.08;
 
-      if (state.mode === "icons") {
-        const badge = cssColorToVec(item.color);
-        drawMesh(gl, renderer.meshes.slab, composeModel(add(basePosition, [0, 0, 0.2]), yaw + 0.25, [entry.scale * 0.58, entry.scale * 0.58, entry.scale * 0.08]), selected ? COLORS.yellow : badge, selected ? 0.28 : 0.08);
-      } else {
-        drawMesh(gl, renderer.meshes.hex, composeModel(basePosition, yaw, [entry.scale, entry.scale, entry.scale]), baseColor, glow);
-        drawMesh(gl, renderer.meshes.hex, composeModel(add(basePosition, [0, 0, 0.08]), yaw, [entry.scale * 0.62, entry.scale * 0.62, entry.scale * 0.16]), selected ? COLORS.yellow : COLORS.black, selected ? 0.26 : 0);
-      }
+      drawMesh(gl, renderer.meshes.hex, composeModel(basePosition, yaw, [entry.scale, entry.scale, entry.scale]), baseColor, glow);
+      drawMesh(gl, renderer.meshes.hex, composeModel(add(basePosition, [0, 0, 0.08]), yaw, [entry.scale * 0.62, entry.scale * 0.62, entry.scale * 0.16]), selected ? COLORS.yellow : COLORS.black, selected ? 0.26 : 0);
     }
 
     function drawSelectedRing(gl, time) {
       const selectedEntry = state.renderItems.find((entry) => entry.item.id === state.selectedId);
       if (!selectedEntry) return;
+      if (state.mode === "icons" && selectedEntry.item.type === "bookmark") return;
       const spin = time * 0.0012;
       const scale = selectedEntry.item.type === "folder" ? 1.14 : 0.84;
       const position = [selectedEntry.position[0], 0.08, selectedEntry.position[2]];
