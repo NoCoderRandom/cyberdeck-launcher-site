@@ -1,0 +1,2955 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>CyberDeck Launcher</title>
+  <style>
+    :root {
+      --cd-black: #000000;
+      --cd-green: #00ff00;
+      --cd-dim-green: #008000;
+      --cd-faint-green: #002a00;
+      --cd-dark-panel: #030a06;
+      --cd-darker-panel: #010503;
+      --cd-yellow: #ffff00;
+      --cd-red: #ff0000;
+      --cd-red-dim: #800000;
+      --cd-cyan: #00e5ff;
+      --cd-white: #d9ffe1;
+      --cd-font: "Cascadia Mono", Consolas, "Courier New", monospace;
+      --panel-border: rgba(0, 255, 0, 0.42);
+      --glow-green: 0 0 12px rgba(0, 255, 0, 0.5), 0 0 30px rgba(0, 255, 0, 0.16);
+      --glow-yellow: 0 0 12px rgba(255, 255, 0, 0.75), 0 0 34px rgba(255, 255, 0, 0.18);
+      --topbar-height: 76px;
+      --status-height: 32px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      color: var(--cd-white);
+      background:
+        radial-gradient(circle at 50% 5%, rgba(0, 255, 0, 0.11), transparent 34rem),
+        linear-gradient(180deg, #010503 0%, #000 54%, #010503 100%);
+      font-family: var(--cd-font);
+      letter-spacing: 0;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      min-height: 34px;
+      color: var(--cd-green);
+      background: rgba(0, 28, 0, 0.82);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      cursor: pointer;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      transition: color 140ms ease, border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease, background 140ms ease;
+    }
+
+    button:hover,
+    button:focus-visible {
+      color: var(--cd-yellow);
+      border-color: var(--cd-yellow);
+      box-shadow: var(--glow-yellow);
+      outline: none;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    input {
+      color: var(--cd-green);
+      caret-color: var(--cd-yellow);
+      background: rgba(0, 0, 0, 0.82);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      outline: none;
+    }
+
+    input:focus {
+      color: var(--cd-yellow);
+      border-color: var(--cd-yellow);
+      box-shadow: var(--glow-yellow);
+    }
+
+    code {
+      color: var(--cd-yellow);
+    }
+
+    .app {
+      position: relative;
+      display: grid;
+      grid-template-rows: var(--topbar-height) minmax(0, 1fr) var(--status-height);
+      width: 100vw;
+      height: 100vh;
+      isolation: isolate;
+      background: var(--cd-black);
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 0, rgba(255, 255, 255, 0.032) 1px, transparent 1px, transparent 4px),
+        linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.045), transparent);
+      mix-blend-mode: screen;
+      opacity: 0.18;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 8;
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) auto minmax(250px, 360px) auto;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--panel-border);
+      background: rgba(1, 6, 3, 0.94);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .brand {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr);
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      clip-path: polygon(23% 0, 77% 0, 100% 50%, 77% 100%, 23% 100%, 0 50%);
+      background:
+        linear-gradient(135deg, rgba(0, 0, 0, 0.4), transparent 46%),
+        linear-gradient(135deg, rgba(0, 255, 0, 0.24), rgba(0, 255, 0, 0.95));
+      box-shadow: var(--glow-green);
+    }
+
+    .brand-mark::before,
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      clip-path: inherit;
+    }
+
+    .brand-mark::before {
+      inset: 7px;
+      border: 1px solid var(--cd-yellow);
+    }
+
+    .brand-mark::after {
+      inset: 16px;
+      background: var(--cd-black);
+      box-shadow: 0 0 14px rgba(255, 255, 0, 0.55);
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--cd-green);
+      font-size: clamp(1.02rem, 1.7vw, 1.45rem);
+      line-height: 1.05;
+      text-transform: uppercase;
+      text-shadow: var(--glow-green);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      color: rgba(217, 255, 225, 0.72);
+      font-size: 0.74rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(82px, 1fr));
+      gap: 5px;
+      padding: 4px;
+      border: 1px solid rgba(0, 128, 0, 0.52);
+      border-radius: 8px;
+      background: rgba(0, 18, 0, 0.7);
+    }
+
+    .mode-button {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      padding: 4px 7px;
+      text-align: left;
+    }
+
+    .mode-button .keycap {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 24px;
+      color: var(--cd-black);
+      background: var(--cd-dim-green);
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .mode-button span:last-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-button.is-active {
+      color: var(--cd-yellow);
+      border-color: var(--cd-yellow);
+      background: rgba(64, 64, 0, 0.24);
+      box-shadow: inset 0 0 16px rgba(255, 255, 0, 0.12), var(--glow-yellow);
+    }
+
+    .mode-button.is-active .keycap {
+      background: var(--cd-yellow);
+    }
+
+    .search-shell {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .search-shell label {
+      color: var(--cd-yellow);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+
+    .search-shell input {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 11px;
+    }
+
+    .top-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 40px);
+      gap: 6px;
+    }
+
+    .icon-button {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      padding: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .deck {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(210px, 270px) minmax(0, 1fr) minmax(245px, 315px);
+      min-height: 0;
+    }
+
+    .left-panel,
+    .details-panel {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      min-height: 0;
+      padding: 11px;
+      background: rgba(1, 10, 4, 0.86);
+      box-shadow: inset 0 0 36px rgba(0, 255, 0, 0.045);
+    }
+
+    .left-panel {
+      border-right: 1px solid var(--panel-border);
+    }
+
+    .details-panel {
+      border-left: 1px solid var(--panel-border);
+    }
+
+    .panel-section {
+      min-width: 0;
+      border: 1px solid rgba(0, 128, 0, 0.48);
+      border-radius: 8px;
+      padding: 9px;
+      background: rgba(0, 0, 0, 0.43);
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      color: var(--cd-yellow);
+      font-size: 0.72rem;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+
+    .section-title span:last-child {
+      color: rgba(217, 255, 225, 0.62);
+    }
+
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .breadcrumb button {
+      max-width: 100%;
+      min-height: 28px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      text-transform: none;
+    }
+
+    .command-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .command-grid button {
+      min-width: 0;
+      padding: 6px 7px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .folder-list {
+      display: grid;
+      gap: 6px;
+      max-height: min(42vh, 390px);
+      overflow: auto;
+      padding-right: 2px;
+      scrollbar-color: var(--cd-green) rgba(0, 0, 0, 0.4);
+    }
+
+    .folder-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      min-height: 34px;
+      padding: 7px 8px;
+      text-align: left;
+      text-transform: none;
+    }
+
+    .folder-row.is-current {
+      color: var(--cd-yellow);
+      border-color: var(--cd-yellow);
+      box-shadow: inset 0 0 16px rgba(255, 255, 0, 0.1);
+    }
+
+    .folder-row span:first-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .folder-row span:last-child {
+      color: var(--cd-yellow);
+    }
+
+    .scene-shell {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(0, 255, 0, 0.12), transparent 22rem),
+        radial-gradient(circle at 50% 80%, rgba(255, 255, 0, 0.055), transparent 18rem),
+        #000;
+      touch-action: none;
+    }
+
+    .scene-shell:focus-visible {
+      outline: 1px solid var(--cd-yellow);
+      outline-offset: -2px;
+    }
+
+    .scene-hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      pointer-events: none;
+      color: rgba(217, 255, 225, 0.72);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+    }
+
+    .scene-hud span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .scene-hud span:first-child {
+      color: var(--cd-yellow);
+    }
+
+    .webgl-canvas,
+    .css-scene,
+    .label-layer {
+      position: absolute;
+      inset: 0;
+    }
+
+    .webgl-canvas {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      outline: none;
+      cursor: crosshair;
+    }
+
+    .webgl-canvas.is-dragging {
+      cursor: grabbing;
+    }
+
+    .css-scene {
+      display: none;
+      perspective: 920px;
+      perspective-origin: 50% 42%;
+      transform-style: preserve-3d;
+    }
+
+    .css-floor {
+      position: absolute;
+      left: 50%;
+      bottom: -16%;
+      width: 170%;
+      height: 74%;
+      transform: translateX(-50%) rotateX(68deg);
+      transform-origin: center bottom;
+      background-image:
+        linear-gradient(rgba(0, 255, 0, 0.45) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 0, 0.45) 1px, transparent 1px);
+      background-size: 54px 54px;
+      opacity: 0.48;
+    }
+
+    .css-floor::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, transparent, #000 84%);
+    }
+
+    .css-node-layer {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 120ms linear;
+    }
+
+    .css-node {
+      --x: 0px;
+      --y: 0px;
+      --z: 0px;
+      --scale: 1;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      width: 132px;
+      height: 132px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      transform: translate3d(calc(var(--x) - 66px), calc(var(--y) - 66px), var(--z)) rotateX(-10deg) rotateY(18deg) scale(var(--scale));
+      transform-style: preserve-3d;
+    }
+
+    .css-node-core {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 92px;
+      height: 92px;
+      color: #000;
+      font-weight: 800;
+      text-shadow: 0 0 10px rgba(0, 255, 0, 0.75);
+      background: linear-gradient(145deg, rgba(0, 255, 0, 0.22), rgba(0, 255, 0, 0.9));
+      clip-path: polygon(24% 3%, 76% 3%, 100% 50%, 76% 97%, 24% 97%, 0 50%);
+      box-shadow: var(--glow-green);
+      transform: translateZ(34px);
+    }
+
+    .css-node.folder .css-node-core {
+      width: 110px;
+      height: 86px;
+      clip-path: polygon(8% 18%, 34% 18%, 42% 6%, 66% 6%, 74% 18%, 92% 18%, 100% 50%, 92% 86%, 8% 86%, 0 50%);
+    }
+
+    .css-node.bookmark.icon-mode .css-node-core {
+      width: 104px;
+      height: 104px;
+      padding: 15px;
+      clip-path: inset(0 round 7px);
+      color: var(--cd-yellow);
+      background:
+        linear-gradient(90deg, rgba(0, 0, 0, 0.4), transparent 34%, rgba(0, 255, 0, 0.18)),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.14), transparent 36%),
+        #07110b;
+      border: 1px solid rgba(0, 255, 0, 0.72);
+      box-shadow:
+        inset 0 0 18px rgba(0, 255, 0, 0.16),
+        16px -10px 0 rgba(0, 80, 0, 0.42),
+        var(--glow-green);
+    }
+
+    .css-node.bookmark.icon-mode .css-node-core::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(255, 255, 0, 0.28);
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .site-icon {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(0, 255, 0, 0.55));
+    }
+
+    .icon-fallback {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .css-node.bookmark.icon-mode .site-icon {
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    .css-node.bookmark.icon-mode .icon-fallback {
+      display: none;
+    }
+
+    .css-node.bookmark.icon-mode.icon-missing .site-icon {
+      display: none;
+    }
+
+    .css-node.bookmark.icon-mode.icon-missing .icon-fallback {
+      display: grid;
+      position: relative;
+      z-index: 1;
+      color: var(--cd-yellow);
+      font-size: 1.1rem;
+      text-shadow: var(--glow-yellow);
+    }
+
+    .css-node.is-selected .css-node-core,
+    .css-node:hover .css-node-core,
+    .css-node:focus-visible .css-node-core {
+      box-shadow: var(--glow-yellow), var(--glow-green);
+    }
+
+    .css-node-label {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      max-width: 150px;
+      padding: 5px 8px;
+      color: var(--cd-white);
+      background: rgba(0, 0, 0, 0.78);
+      border: 1px solid rgba(0, 255, 0, 0.42);
+      border-radius: 5px;
+      font-size: 0.72rem;
+      line-height: 1.12;
+      text-align: center;
+      transform: translateX(-50%) translateZ(48px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .label-layer {
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .node-label {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      min-width: 92px;
+      max-width: 174px;
+      padding: 5px 8px 5px 5px;
+      color: var(--cd-white);
+      background: rgba(0, 0, 0, 0.76);
+      border: 1px solid rgba(0, 255, 0, 0.36);
+      border-radius: 6px;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.7);
+      font-size: 0.72rem;
+      line-height: 1.1;
+      text-shadow: 0 0 8px rgba(0, 255, 0, 0.7);
+      transform: translate(-50%, -50%);
+      will-change: transform, opacity;
+    }
+
+    .node-label .badge {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 24px;
+      color: var(--cd-black);
+      background: var(--badge-color, var(--cd-green));
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+    }
+
+    .node-label .badge .site-icon {
+      width: 100%;
+      height: 100%;
+      padding: 2px;
+      filter: none;
+    }
+
+    .node-label .badge .icon-fallback {
+      font-size: 0.7rem;
+    }
+
+    .app[data-mode="icons"] .node-label.bookmark {
+      min-width: 126px;
+      max-width: 188px;
+      grid-template-columns: 42px minmax(0, 1fr);
+      background: rgba(0, 0, 0, 0.84);
+      border-color: rgba(0, 229, 255, 0.4);
+    }
+
+    .app[data-mode="icons"] .node-label.bookmark .badge {
+      width: 42px;
+      height: 38px;
+      padding: 4px;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent 40%),
+        #061009;
+      border-color: rgba(0, 229, 255, 0.62);
+    }
+
+    .app[data-mode="icons"] .node-label.bookmark .site-icon {
+      display: block;
+    }
+
+    .app[data-mode="icons"] .node-label.bookmark .icon-fallback {
+      display: none;
+    }
+
+    .app[data-mode="icons"] .node-label.bookmark.icon-missing .site-icon {
+      display: none;
+    }
+
+    .app[data-mode="icons"] .node-label.bookmark.icon-missing .icon-fallback {
+      display: grid;
+      color: var(--cd-yellow);
+      text-shadow: var(--glow-yellow);
+    }
+
+    .node-label .text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .node-label.folder .badge {
+      background: var(--cd-yellow);
+    }
+
+    .node-label.security .badge {
+      color: #fff;
+      background: var(--cd-red-dim);
+      border-color: var(--cd-red);
+    }
+
+    .node-label.is-selected {
+      color: var(--cd-yellow);
+      border-color: var(--cd-yellow);
+      box-shadow: var(--glow-yellow);
+    }
+
+    .node-label.is-hovered {
+      border-color: var(--cd-green);
+      box-shadow: var(--glow-green);
+    }
+
+    .details-content {
+      display: grid;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .selected-badge {
+      display: grid;
+      place-items: center;
+      width: 58px;
+      height: 54px;
+      color: var(--cd-black);
+      background: var(--cd-green);
+      border-radius: 6px;
+      font-weight: 900;
+      box-shadow: var(--glow-green);
+    }
+
+    .selected-badge.security {
+      color: #fff;
+      background: var(--cd-red-dim);
+      border: 1px solid var(--cd-red);
+      box-shadow: 0 0 16px rgba(255, 0, 0, 0.5);
+    }
+
+    .selected-badge.folder {
+      background: var(--cd-yellow);
+    }
+
+    .details-content h2 {
+      margin: 0;
+      color: var(--cd-yellow);
+      font-size: 1rem;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .selected-url {
+      min-height: 2.6em;
+      margin: 0;
+      color: rgba(217, 255, 225, 0.78);
+      font-size: 0.78rem;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .details-grid {
+      display: grid;
+      gap: 7px;
+      margin: 0;
+    }
+
+    .details-grid div {
+      display: grid;
+      grid-template-columns: 86px minmax(0, 1fr);
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .details-grid dt {
+      color: rgba(0, 255, 0, 0.72);
+    }
+
+    .details-grid dd {
+      min-width: 0;
+      margin: 0;
+      color: var(--cd-white);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      max-width: 100%;
+      padding: 3px 6px;
+      color: var(--cd-green);
+      background: rgba(0, 40, 0, 0.72);
+      border: 1px solid rgba(0, 128, 0, 0.58);
+      border-radius: 5px;
+      font-size: 0.72rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .help-note {
+      margin-top: auto;
+      color: rgba(217, 255, 225, 0.7);
+      font-size: 0.76rem;
+      line-height: 1.35;
+    }
+
+    .help-note p {
+      margin: 0;
+    }
+
+    .status-strip {
+      position: relative;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+      padding: 0 14px;
+      color: rgba(217, 255, 225, 0.76);
+      border-top: 1px solid var(--panel-border);
+      background: rgba(0, 0, 0, 0.92);
+      font-size: 0.73rem;
+      line-height: 1;
+    }
+
+    .status-strip span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-strip .warning {
+      color: var(--cd-red);
+    }
+
+    .help-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .help-overlay.is-open {
+      display: grid;
+    }
+
+    .help-panel {
+      width: min(640px, 100%);
+      max-height: min(78vh, 620px);
+      overflow: auto;
+      border: 1px solid var(--cd-yellow);
+      border-radius: 8px;
+      padding: 14px;
+      background: rgba(1, 8, 4, 0.96);
+      box-shadow: var(--glow-yellow);
+    }
+
+    .help-panel header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .help-panel h2 {
+      margin: 0;
+      color: var(--cd-yellow);
+      font-size: 1rem;
+      text-transform: uppercase;
+    }
+
+    .help-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .help-grid div {
+      display: grid;
+      grid-template-columns: 86px minmax(0, 1fr);
+      gap: 8px;
+      padding: 7px 8px;
+      border: 1px solid rgba(0, 128, 0, 0.48);
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.38);
+      font-size: 0.78rem;
+    }
+
+    .help-grid kbd {
+      color: var(--cd-black);
+      background: var(--cd-green);
+      border-radius: 4px;
+      padding: 2px 5px;
+      text-align: center;
+      font: inherit;
+      font-weight: 800;
+    }
+
+    .help-grid span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .app[data-renderer="css"] .webgl-canvas {
+      display: none;
+    }
+
+    .app[data-renderer="css"] .css-scene {
+      display: block;
+    }
+
+    .app[data-renderer="css"] .label-layer {
+      display: none;
+    }
+
+    @media (max-width: 1120px) {
+      .topbar {
+        grid-template-columns: minmax(220px, 1fr) auto auto;
+        --topbar-height: 124px;
+      }
+
+      .search-shell {
+        grid-column: 1 / -1;
+      }
+
+      .app {
+        --topbar-height: 124px;
+      }
+
+      .deck {
+        grid-template-columns: minmax(188px, 230px) minmax(0, 1fr);
+      }
+
+      .details-panel {
+        position: absolute;
+        right: 12px;
+        bottom: 42px;
+        width: min(315px, calc(100vw - 24px));
+        max-height: min(48vh, 450px);
+        overflow: auto;
+        border: 1px solid var(--panel-border);
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        min-height: 100vh;
+        height: auto;
+        grid-template-rows: auto minmax(580px, 74vh) auto;
+      }
+
+      .topbar {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+      }
+
+      .mode-switch {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .top-actions {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .icon-button {
+        width: auto;
+      }
+
+      .deck {
+        grid-template-columns: 1fr;
+      }
+
+      .left-panel {
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        z-index: 9;
+        width: min(250px, calc(100vw - 20px));
+        max-height: 39vh;
+        overflow: auto;
+        border: 1px solid var(--panel-border);
+      }
+
+      .details-panel {
+        right: 10px;
+        bottom: 46px;
+        width: min(310px, calc(100vw - 20px));
+        max-height: 38vh;
+      }
+
+      .scene-shell {
+        min-height: 580px;
+      }
+
+      .scene-hud {
+        top: auto;
+        bottom: 10px;
+        grid-template-columns: 1fr;
+      }
+
+      .node-label {
+        max-width: 142px;
+        font-size: 0.68rem;
+      }
+
+      .help-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .status-strip {
+        flex-direction: column;
+        align-items: stretch;
+        height: auto;
+        padding: 8px 10px;
+        line-height: 1.2;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .brand {
+        grid-template-columns: 34px minmax(0, 1fr);
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+      }
+
+      .left-panel {
+        width: calc(100vw - 20px);
+        max-height: 32vh;
+      }
+
+      .details-panel {
+        max-height: 34vh;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 1ms !important;
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+      }
+
+      .scanlines {
+        opacity: 0.1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app" data-mode="legacy" data-renderer="webgl">
+    <div class="scanlines" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand" aria-label="CyberDeck Launcher">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>CyberDeck Launcher</h1>
+          <p id="statusLine">11 folders / 85 bookmarks online</p>
+        </div>
+      </div>
+
+      <nav class="mode-switch" aria-label="Visual mode">
+        <button id="legacyButton" class="mode-button" type="button" data-mode="legacy" title="Legacy Deck Mode">
+          <span class="keycap" aria-hidden="true">1</span>
+          <span>Legacy</span>
+        </button>
+        <button id="iconsButton" class="mode-button" type="button" data-mode="icons" title="3D Icon Mode">
+          <span class="keycap" aria-hidden="true">2</span>
+          <span>3D Icons</span>
+        </button>
+      </nav>
+
+      <div class="search-shell">
+        <label for="searchInput">Search</label>
+        <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="folder, site, domain, tag">
+      </div>
+
+      <div class="top-actions" aria-label="Scene actions">
+        <button id="resetButton" class="icon-button" type="button" title="Reset camera">R</button>
+        <button id="openButtonTop" class="icon-button" type="button" title="Open selected">></button>
+        <button id="helpButton" class="icon-button" type="button" title="Help">?</button>
+      </div>
+    </header>
+
+    <main class="deck">
+      <aside class="left-panel" aria-label="Folder path and actions">
+        <section class="panel-section">
+          <div class="section-title"><span>Path</span><span id="pathMode">Root</span></div>
+          <ol id="breadcrumb" class="breadcrumb" aria-label="Current folder path"></ol>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-title"><span>Commands</span><span>Deck</span></div>
+          <div class="command-grid">
+            <button id="backButton" type="button" title="Back to root">Back</button>
+            <button id="rootButton" type="button" title="Return to root">Root</button>
+            <button id="openButton" type="button" title="Open selected">Open</button>
+            <button id="randomButton" type="button" title="Select random node">Random</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-title"><span>Folders</span><span id="folderSummary">--</span></div>
+          <div id="folderList" class="folder-list"></div>
+        </section>
+      </aside>
+
+      <section id="sceneShell" class="scene-shell" tabindex="0" aria-label="3D launcher scene">
+        <div class="scene-hud">
+          <span id="sceneTitle">Root Folder Grid</span>
+          <span id="sceneMeta">Drag to orbit / wheel to zoom</span>
+        </div>
+        <canvas id="glCanvas" class="webgl-canvas" tabindex="0" aria-label="CyberDeck WebGL scene"></canvas>
+        <div id="cssScene" class="css-scene" aria-label="CSS 3D fallback scene">
+          <div class="css-floor" aria-hidden="true"></div>
+          <div id="cssNodeLayer" class="css-node-layer"></div>
+        </div>
+        <div id="labelLayer" class="label-layer" aria-hidden="true"></div>
+      </section>
+
+      <aside class="details-panel" aria-label="Selected node details">
+        <section class="panel-section details-content">
+          <div class="section-title"><span>Selected Node</span><span id="selectedMode">Legacy</span></div>
+          <div id="selectedBadge" class="selected-badge">--</div>
+          <h2 id="selectedTitle">No node selected</h2>
+          <p id="selectedUrl" class="selected-url">Choose a folder or bookmark.</p>
+          <dl class="details-grid">
+            <div>
+              <dt>Type</dt>
+              <dd id="selectedType">none</dd>
+            </div>
+            <div>
+              <dt>Folder</dt>
+              <dd id="selectedFolder">root</dd>
+            </div>
+            <div>
+              <dt>Domain</dt>
+              <dd id="selectedDomain">--</dd>
+            </div>
+            <div>
+              <dt>URL</dt>
+              <dd id="selectedUrlShort">--</dd>
+            </div>
+          </dl>
+          <div id="tagList" class="tag-list"></div>
+        </section>
+
+        <section class="panel-section help-note">
+          <div class="section-title"><span>Input</span><span>Live</span></div>
+          <p>Left drag orbits. Shift/right drag pans. Wheel zooms. Enter activates. Esc returns.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="status-strip">
+      <span id="footerStatus">Ready. Double-click a folder to enter, or a bookmark to launch.</span>
+      <span id="rendererStatus">Renderer: WebGL2</span>
+    </footer>
+
+    <div id="helpOverlay" class="help-overlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="help-panel">
+        <header>
+          <h2 id="helpTitle">Command Help</h2>
+          <button id="closeHelpButton" class="icon-button" type="button" title="Close help">X</button>
+        </header>
+        <div class="help-grid">
+          <div><kbd>Drag</kbd><span>Orbit camera</span></div>
+          <div><kbd>Shift</kbd><span>Pan while dragging</span></div>
+          <div><kbd>Wheel</kbd><span>Zoom camera</span></div>
+          <div><kbd>Enter</kbd><span>Open selected</span></div>
+          <div><kbd>Esc</kbd><span>Return to root</span></div>
+          <div><kbd>/</kbd><span>Focus search</span></div>
+          <div><kbd>1</kbd><span>Legacy Deck mode</span></div>
+          <div><kbd>2</kbd><span>3D Icon mode</span></div>
+          <div><kbd>R</kbd><span>Reset camera</span></div>
+          <div><kbd>?</kbd><span>Toggle help</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    const STORAGE_MODE = "cyberdeck-launcher-mode";
+    const STORAGE_CAMERA = "cyberdeck-launcher-camera-v3";
+
+    const COLORS = {
+      green: [0.0, 1.0, 0.0, 1.0],
+      dimGreen: [0.0, 0.5, 0.0, 1.0],
+      faintGreen: [0.0, 0.16, 0.0, 1.0],
+      yellow: [1.0, 1.0, 0.0, 1.0],
+      red: [1.0, 0.0, 0.0, 1.0],
+      redDim: [0.5, 0.0, 0.0, 1.0],
+      cyan: [0.0, 0.9, 1.0, 1.0],
+      black: [0.0, 0.0, 0.0, 1.0],
+      white: [0.85, 1.0, 0.88, 1.0]
+    };
+
+    const badgeColors = {
+      google: "#00ff00",
+      bing: "#008000",
+      duckduckgo: "#ffff00",
+      chatgpt: "#00e5ff",
+      perplexity: "#00ff00",
+      github: "#d9ffe1",
+      stackoverflow: "#ffff00",
+      mdn: "#00e5ff",
+      npm: "#ff0000",
+      dockerhub: "#00e5ff",
+      hackernews: "#ffff00",
+      arstechnica: "#00ff00",
+      theverge: "#00e5ff",
+      wired: "#d9ffe1",
+      techcrunch: "#00ff00",
+      reddit: "#ff0000",
+      discord: "#00e5ff",
+      x: "#d9ffe1",
+      mastodon: "#00e5ff",
+      linkedin: "#00e5ff",
+      wikipedia: "#d9ffe1",
+      youtube: "#ff0000",
+      coursera: "#00e5ff",
+      khanacademy: "#00ff00",
+      freecodecamp: "#00ff00",
+      gmail: "#ff0000",
+      gdrive: "#ffff00",
+      notion: "#d9ffe1",
+      trello: "#00e5ff",
+      microsoft365: "#00e5ff",
+      virustotal: "#00ff00",
+      hibp: "#ffff00",
+      cvedetails: "#ff0000",
+      shodan: "#ff0000",
+      owasp: "#ff0000",
+      steam: "#00e5ff",
+      itchio: "#ff0000",
+      nexusmods: "#00ff00",
+      pcgamingwiki: "#ffff00",
+      gog: "#d9ffe1",
+      amazon: "#ffff00",
+      ebay: "#00e5ff",
+      newegg: "#00ff00",
+      aliexpress: "#ff0000",
+      etsy: "#ffff00",
+      maps: "#00ff00",
+      translate: "#00e5ff",
+      weather: "#00e5ff",
+      imdb: "#ffff00",
+      spotify: "#00ff00"
+    };
+
+    function bookmark(id, title, url, tags, initials) {
+      const domain = new URL(url).hostname.replace(/^www\./, "");
+      return {
+        id,
+        type: "bookmark",
+        title,
+        url,
+        domain,
+        tags,
+        initials,
+        iconUrl: `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(url)}`,
+        color: badgeColors[id] || "#00ff00"
+      };
+    }
+
+    const folders = [
+      {
+        id: "search-ai",
+        type: "folder",
+        title: "Search + AI",
+        tagline: "answers, engines, assistants",
+        color: "#00ff00",
+        tags: ["search", "ai", "answers"],
+        children: [
+          bookmark("google", "Google", "https://www.google.com/", ["search", "everyday"], "G"),
+          bookmark("bing", "Bing", "https://www.bing.com/", ["search", "microsoft"], "B"),
+          bookmark("duckduckgo", "DuckDuckGo", "https://duckduckgo.com/", ["privacy", "search"], "DD"),
+          bookmark("chatgpt", "ChatGPT", "https://chatgpt.com/", ["ai", "assistant"], "CG"),
+          bookmark("perplexity", "Perplexity", "https://www.perplexity.ai/", ["ai", "research"], "PX")
+        ]
+      },
+      {
+        id: "code-dev",
+        type: "folder",
+        title: "Code + Dev",
+        tagline: "repositories, docs, packages",
+        color: "#00ff00",
+        tags: ["code", "dev", "docs"],
+        children: [
+          bookmark("github", "GitHub", "https://github.com/", ["git", "code"], "GH"),
+          bookmark("stackoverflow", "Stack Overflow", "https://stackoverflow.com/", ["questions", "debug"], "SO"),
+          bookmark("mdn", "MDN Web Docs", "https://developer.mozilla.org/", ["html", "css", "javascript"], "MD"),
+          bookmark("npm", "npm", "https://www.npmjs.com/", ["packages", "node"], "NP"),
+          bookmark("dockerhub", "Docker Hub", "https://hub.docker.com/", ["containers", "images"], "DH")
+        ]
+      },
+      {
+        id: "tech-news",
+        type: "folder",
+        title: "Tech News",
+        tagline: "industry signals and releases",
+        color: "#ffff00",
+        tags: ["news", "tech", "signals"],
+        children: [
+          bookmark("hackernews", "Hacker News", "https://news.ycombinator.com/", ["startups", "programming"], "HN"),
+          bookmark("arstechnica", "Ars Technica", "https://arstechnica.com/", ["tech", "science"], "AT"),
+          bookmark("theverge", "The Verge", "https://www.theverge.com/", ["gadgets", "culture"], "TV"),
+          bookmark("wired", "Wired", "https://www.wired.com/", ["technology", "culture"], "WI"),
+          bookmark("techcrunch", "TechCrunch", "https://techcrunch.com/", ["startups", "business"], "TC")
+        ]
+      },
+      {
+        id: "communities",
+        type: "folder",
+        title: "Communities",
+        tagline: "forums, chat, social feeds",
+        color: "#00ff00",
+        tags: ["forums", "social", "chat"],
+        children: [
+          bookmark("reddit", "Reddit", "https://www.reddit.com/", ["forums", "community"], "RD"),
+          bookmark("discord", "Discord", "https://discord.com/", ["chat", "servers"], "DS"),
+          bookmark("x", "X", "https://x.com/", ["social", "news"], "X"),
+          bookmark("mastodon", "Mastodon", "https://mastodon.social/", ["fediverse", "social"], "MT"),
+          bookmark("linkedin", "LinkedIn", "https://www.linkedin.com/", ["career", "network"], "LI")
+        ]
+      },
+      {
+        id: "learning",
+        type: "folder",
+        title: "Learning",
+        tagline: "reference and courses",
+        color: "#00ff00",
+        tags: ["learning", "reference", "courses"],
+        children: [
+          bookmark("wikipedia", "Wikipedia", "https://www.wikipedia.org/", ["reference", "knowledge"], "WK"),
+          bookmark("youtube", "YouTube", "https://www.youtube.com/", ["video", "tutorials"], "YT"),
+          bookmark("coursera", "Coursera", "https://www.coursera.org/", ["courses", "university"], "CR"),
+          bookmark("khanacademy", "Khan Academy", "https://www.khanacademy.org/", ["study", "school"], "KA"),
+          bookmark("freecodecamp", "freeCodeCamp", "https://www.freecodecamp.org/", ["coding", "learning"], "FC")
+        ]
+      },
+      {
+        id: "productivity",
+        type: "folder",
+        title: "Productivity",
+        tagline: "mail, docs, planning",
+        color: "#00e5ff",
+        tags: ["mail", "docs", "planning"],
+        children: [
+          bookmark("gmail", "Gmail", "https://mail.google.com/", ["mail", "google"], "GM"),
+          bookmark("gdrive", "Google Drive", "https://drive.google.com/", ["files", "docs"], "GD"),
+          bookmark("notion", "Notion", "https://www.notion.so/", ["notes", "workspace"], "NO"),
+          bookmark("trello", "Trello", "https://trello.com/", ["kanban", "tasks"], "TR"),
+          bookmark("microsoft365", "Microsoft 365", "https://www.office.com/", ["office", "documents"], "M3")
+        ]
+      },
+      {
+        id: "security",
+        type: "folder",
+        title: "Security",
+        tagline: "checks, CVEs, recon",
+        color: "#ff0000",
+        tags: ["security", "privacy", "recon"],
+        children: [
+          bookmark("virustotal", "VirusTotal", "https://www.virustotal.com/", ["malware", "scan"], "VT"),
+          bookmark("hibp", "Have I Been Pwned", "https://haveibeenpwned.com/", ["breach", "privacy"], "HP"),
+          bookmark("cvedetails", "CVE Details", "https://www.cvedetails.com/", ["vulnerabilities", "cve"], "CV"),
+          bookmark("shodan", "Shodan", "https://www.shodan.io/", ["search", "devices"], "SH"),
+          bookmark("owasp", "OWASP", "https://owasp.org/", ["security", "web"], "OW")
+        ]
+      },
+      {
+        id: "gaming-geek",
+        type: "folder",
+        title: "Gaming + Geek",
+        tagline: "games, mods, references",
+        color: "#ffff00",
+        tags: ["gaming", "mods", "geek"],
+        children: [
+          bookmark("steam", "Steam", "https://store.steampowered.com/", ["games", "store"], "ST"),
+          bookmark("itchio", "itch.io", "https://itch.io/", ["indie", "games"], "IO"),
+          bookmark("nexusmods", "Nexus Mods", "https://www.nexusmods.com/", ["mods", "games"], "NM"),
+          bookmark("pcgamingwiki", "PCGamingWiki", "https://www.pcgamingwiki.com/", ["pc", "fixes"], "PW"),
+          bookmark("gog", "GOG", "https://www.gog.com/", ["games", "drm-free"], "GG")
+        ]
+      },
+      {
+        id: "shopping-gear",
+        type: "folder",
+        title: "Shopping + Gear",
+        tagline: "parts, deals, supplies",
+        color: "#00ff00",
+        tags: ["shopping", "gear", "parts"],
+        children: [
+          bookmark("amazon", "Amazon", "https://www.amazon.com/", ["shopping", "everyday"], "AM"),
+          bookmark("ebay", "eBay", "https://www.ebay.com/", ["auctions", "used"], "EB"),
+          bookmark("newegg", "Newegg", "https://www.newegg.com/", ["pc", "parts"], "NG"),
+          bookmark("aliexpress", "AliExpress", "https://www.aliexpress.com/", ["electronics", "parts"], "AX"),
+          bookmark("etsy", "Etsy", "https://www.etsy.com/", ["handmade", "market"], "ET")
+        ]
+      },
+      {
+        id: "everyday",
+        type: "folder",
+        title: "Everyday",
+        tagline: "maps, media, quick tools",
+        color: "#00e5ff",
+        tags: ["daily", "media", "tools"],
+        children: [
+          bookmark("maps", "Google Maps", "https://maps.google.com/", ["maps", "travel"], "MP"),
+          bookmark("translate", "Google Translate", "https://translate.google.com/", ["language", "tools"], "GT"),
+          bookmark("weather", "Weather.com", "https://weather.com/", ["forecast", "daily"], "WC"),
+          bookmark("imdb", "IMDb", "https://www.imdb.com/", ["movies", "tv"], "IM"),
+          bookmark("spotify", "Spotify", "https://open.spotify.com/", ["music", "audio"], "SP")
+        ]
+      }
+    ].map((folder) => {
+      folder.childIds = folder.children.map((child) => child.id);
+      folder.children.forEach((child) => {
+        child.folderId = folder.id;
+        child.folderTitle = folder.title;
+      });
+      return folder;
+    });
+
+    Object.assign(badgeColors, {
+      claude: "#d9ffe1",
+      gemini: "#00e5ff",
+      copilot: "#00e5ff",
+      huggingface: "#ffff00",
+      poe: "#d9ffe1",
+      openai: "#00ff00",
+      mistral: "#ffff00",
+      gitlab: "#ff0000",
+      codepen: "#d9ffe1",
+      caniuse: "#00ff00",
+      vercel: "#d9ffe1",
+      slashdot: "#00ff00",
+      theregister: "#ff0000",
+      ieeespectrum: "#00e5ff",
+      internetarchive: "#d9ffe1",
+      wayback: "#00e5ff",
+      mitocw: "#ff0000",
+      gutenberg: "#d9ffe1",
+      nvd: "#ff0000",
+      exploitdb: "#ff0000",
+      portswigger: "#ffff00",
+      cisakev: "#ff0000",
+      packetstorm: "#ff0000",
+      2600: "#00ff00",
+      offthehook: "#ffff00",
+      phrack: "#d9ffe1",
+      defcon: "#ff0000",
+      ccc: "#ffff00",
+      hackaday: "#00ff00",
+      hope: "#00e5ff",
+      hackerspaces: "#00ff00",
+      thehackernews: "#ff0000",
+      textfiles: "#d9ffe1",
+      archiveofourown: "#ff0000",
+      googlenews: "#00e5ff"
+    });
+
+    function addBookmarks(folderId, items) {
+      const folder = folders.find((entry) => entry.id === folderId);
+      if (!folder) return;
+      folder.children.push(...items);
+    }
+
+    const learningFolder = folders.find((folder) => folder.id === "learning");
+    if (learningFolder) {
+      learningFolder.title = "Learning + Archives";
+      learningFolder.tagline = "reference, courses, archives";
+      learningFolder.tags = ["learning", "reference", "courses", "archives"];
+    }
+
+    addBookmarks("search-ai", [
+      bookmark("claude", "Claude", "https://claude.ai/", ["ai", "assistant"], "CL"),
+      bookmark("gemini", "Gemini", "https://gemini.google.com/", ["ai", "google"], "GE"),
+      bookmark("copilot", "Microsoft Copilot", "https://copilot.microsoft.com/", ["ai", "microsoft"], "CP"),
+      bookmark("huggingface", "Hugging Face", "https://huggingface.co/", ["ai", "models"], "HF"),
+      bookmark("poe", "Poe", "https://poe.com/", ["ai", "chat"], "PO"),
+      bookmark("openai", "OpenAI", "https://openai.com/", ["ai", "research"], "OA"),
+      bookmark("mistral", "Mistral AI", "https://mistral.ai/", ["ai", "models"], "MI")
+    ]);
+
+    addBookmarks("code-dev", [
+      bookmark("gitlab", "GitLab", "https://gitlab.com/", ["git", "code"], "GL"),
+      bookmark("codepen", "CodePen", "https://codepen.io/", ["frontend", "playground"], "CP"),
+      bookmark("caniuse", "Can I Use", "https://caniuse.com/", ["browser", "compatibility"], "CI"),
+      bookmark("vercel", "Vercel", "https://vercel.com/", ["deploy", "frontend"], "VC")
+    ]);
+
+    addBookmarks("tech-news", [
+      bookmark("slashdot", "Slashdot", "https://slashdot.org/", ["tech", "news"], "SD"),
+      bookmark("theregister", "The Register", "https://www.theregister.com/", ["tech", "news"], "TR"),
+      bookmark("ieeespectrum", "IEEE Spectrum", "https://spectrum.ieee.org/", ["engineering", "technology"], "IS")
+    ]);
+
+    addBookmarks("learning", [
+      bookmark("internetarchive", "Internet Archive", "https://archive.org/", ["archive", "library"], "IA"),
+      bookmark("wayback", "Wayback Machine", "https://web.archive.org/", ["archive", "web"], "WB"),
+      bookmark("mitocw", "MIT OpenCourseWare", "https://ocw.mit.edu/", ["courses", "university"], "MIT"),
+      bookmark("gutenberg", "Project Gutenberg", "https://www.gutenberg.org/", ["books", "archive"], "PG")
+    ]);
+
+    addBookmarks("security", [
+      bookmark("nvd", "NVD", "https://nvd.nist.gov/", ["vulnerabilities", "cve"], "NV"),
+      bookmark("exploitdb", "Exploit-DB", "https://www.exploit-db.com/", ["exploits", "research"], "ED"),
+      bookmark("portswigger", "PortSwigger Academy", "https://portswigger.net/web-security", ["web", "training"], "PS"),
+      bookmark("cisakev", "CISA KEV", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", ["exploited", "vulnerabilities"], "CK"),
+      bookmark("packetstorm", "Packet Storm", "https://packetstormsecurity.com/", ["advisories", "security"], "PK")
+    ]);
+
+    folders.splice(7, 0, {
+      id: "hacker-culture",
+      type: "folder",
+      title: "Hacker Culture",
+      tagline: "zines, radio, cons, archives",
+      color: "#ffff00",
+      tags: ["hacker", "culture", "radio", "zines"],
+      children: [
+        bookmark("2600", "2600 Magazine", "https://www.2600.com/", ["hacker", "zine"], "26"),
+        bookmark("offthehook", "Off The Hook", "https://www.2600.com/offthehook/", ["radio", "2600"], "OH"),
+        bookmark("phrack", "Phrack", "https://phrack.org/", ["zine", "hacker"], "PH"),
+        bookmark("defcon", "DEF CON", "https://defcon.org/", ["conference", "security"], "DC"),
+        bookmark("ccc", "Chaos Computer Club", "https://www.ccc.de/en/", ["hacker", "club"], "CC"),
+        bookmark("hackaday", "Hackaday", "https://hackaday.com/", ["hardware", "projects"], "HD"),
+        bookmark("hope", "HOPE", "https://hope.net/", ["conference", "2600"], "HP"),
+        bookmark("hackerspaces", "Hackerspaces", "https://wiki.hackerspaces.org/", ["community", "spaces"], "HS"),
+        bookmark("thehackernews", "The Hacker News", "https://thehackernews.com/", ["security", "news"], "TH"),
+        bookmark("textfiles", "TEXTFILES.COM", "https://textfiles.com/", ["archive", "bbs"], "TF")
+      ]
+    });
+
+    addBookmarks("gaming-geek", [
+      bookmark("archiveofourown", "Archive of Our Own", "https://archiveofourown.org/", ["fanworks", "geek"], "AO")
+    ]);
+
+    addBookmarks("everyday", [
+      bookmark("googlenews", "Google News", "https://news.google.com/", ["news", "daily"], "GN")
+    ]);
+
+    folders.forEach((folder) => {
+      folder.childIds = folder.children.map((child) => child.id);
+      folder.children.forEach((child) => {
+        child.folderId = folder.id;
+        child.folderTitle = folder.title;
+      });
+    });
+
+    const allBookmarks = folders.flatMap((folder) => folder.children);
+    const nodesById = new Map();
+    folders.forEach((folder) => {
+      nodesById.set(folder.id, folder);
+      folder.children.forEach((child) => nodesById.set(child.id, child));
+    });
+
+    const els = {
+      app: document.getElementById("app"),
+      canvas: document.getElementById("glCanvas"),
+      cssScene: document.getElementById("cssScene"),
+      cssNodeLayer: document.getElementById("cssNodeLayer"),
+      labelLayer: document.getElementById("labelLayer"),
+      sceneShell: document.getElementById("sceneShell"),
+      statusLine: document.getElementById("statusLine"),
+      rendererStatus: document.getElementById("rendererStatus"),
+      footerStatus: document.getElementById("footerStatus"),
+      sceneTitle: document.getElementById("sceneTitle"),
+      sceneMeta: document.getElementById("sceneMeta"),
+      pathMode: document.getElementById("pathMode"),
+      breadcrumb: document.getElementById("breadcrumb"),
+      folderList: document.getElementById("folderList"),
+      folderSummary: document.getElementById("folderSummary"),
+      searchInput: document.getElementById("searchInput"),
+      legacyButton: document.getElementById("legacyButton"),
+      iconsButton: document.getElementById("iconsButton"),
+      resetButton: document.getElementById("resetButton"),
+      openButton: document.getElementById("openButton"),
+      openButtonTop: document.getElementById("openButtonTop"),
+      helpButton: document.getElementById("helpButton"),
+      backButton: document.getElementById("backButton"),
+      rootButton: document.getElementById("rootButton"),
+      randomButton: document.getElementById("randomButton"),
+      selectedMode: document.getElementById("selectedMode"),
+      selectedBadge: document.getElementById("selectedBadge"),
+      selectedTitle: document.getElementById("selectedTitle"),
+      selectedUrl: document.getElementById("selectedUrl"),
+      selectedType: document.getElementById("selectedType"),
+      selectedFolder: document.getElementById("selectedFolder"),
+      selectedDomain: document.getElementById("selectedDomain"),
+      selectedUrlShort: document.getElementById("selectedUrlShort"),
+      tagList: document.getElementById("tagList"),
+      helpOverlay: document.getElementById("helpOverlay"),
+      closeHelpButton: document.getElementById("closeHelpButton")
+    };
+
+    const defaultCamera = {
+      yaw: 0.0,
+      pitch: 0.56,
+      distance: 9.2,
+      target: [0, 0.35, 0],
+      minDistance: 4.4,
+      maxDistance: 19
+    };
+
+    const state = {
+      mode: localStorage.getItem(STORAGE_MODE) === "icons" ? "icons" : "legacy",
+      folderId: null,
+      selectedId: null,
+      hoveredId: null,
+      search: "",
+      items: [],
+      renderItems: [],
+      labels: new Map(),
+      renderer: "webgl",
+      helpOpen: false,
+      camera: loadCamera(),
+      drag: null,
+      view: mat4Identity(),
+      projection: mat4Identity(),
+      viewProjection: mat4Identity(),
+      cameraPosition: [0, 0, 0],
+      lastFrame: 0
+    };
+
+    function loadCamera() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_CAMERA) || "null");
+        if (saved && Number.isFinite(saved.yaw) && Number.isFinite(saved.pitch) && Number.isFinite(saved.distance) && Array.isArray(saved.target)) {
+          return {
+            ...defaultCamera,
+            yaw: clamp(saved.yaw, -Math.PI * 8, Math.PI * 8),
+            pitch: clamp(saved.pitch, 0.35, 1.05),
+            distance: clamp(saved.distance, defaultCamera.minDistance, defaultCamera.maxDistance),
+            target: saved.target.slice(0, 3).map((value, index) => Number.isFinite(value) ? value : defaultCamera.target[index])
+          };
+        }
+      } catch (error) {
+        console.warn("Camera settings were reset.", error);
+      }
+      return structuredClone(defaultCamera);
+    }
+
+    function saveCamera() {
+      window.clearTimeout(saveCamera._timer);
+      saveCamera._timer = window.setTimeout(() => {
+        const camera = state.camera;
+        localStorage.setItem(STORAGE_CAMERA, JSON.stringify({
+          yaw: camera.yaw,
+          pitch: camera.pitch,
+          distance: camera.distance,
+          target: camera.target
+        }));
+      }, 120);
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function currentFolder() {
+      return state.folderId ? folders.find((folder) => folder.id === state.folderId) || null : null;
+    }
+
+    function textMatches(item, query) {
+      const haystack = [
+        item.title,
+        item.tagline,
+        item.domain,
+        item.url,
+        item.folderTitle,
+        ...(item.tags || [])
+      ].filter(Boolean).join(" ").toLowerCase();
+      return haystack.includes(query);
+    }
+
+    function visibleItems() {
+      const query = state.search.trim().toLowerCase();
+      const folder = currentFolder();
+
+      if (!query) {
+        return folder ? folder.children : folders;
+      }
+
+      if (folder) {
+        return folder.children.filter((item) => textMatches(item, query));
+      }
+
+      return [
+        ...folders.filter((item) => textMatches(item, query)),
+        ...allBookmarks.filter((item) => textMatches(item, query))
+      ];
+    }
+
+    function shortType(item) {
+      if (!item) return "none";
+      return item.type === "folder" ? "folder hub" : "bookmark node";
+    }
+
+    function folderFor(item) {
+      if (!item) return null;
+      if (item.type === "folder") return item;
+      return folders.find((folder) => folder.id === item.folderId) || null;
+    }
+
+    function safeCssColor(value) {
+      return /^#[0-9a-f]{6}$/i.test(value || "") ? value : "#00ff00";
+    }
+
+    function cssColorToVec(value) {
+      const safe = safeCssColor(value).slice(1);
+      return [
+        parseInt(safe.slice(0, 2), 16) / 255,
+        parseInt(safe.slice(2, 4), 16) / 255,
+        parseInt(safe.slice(4, 6), 16) / 255,
+        1
+      ];
+    }
+
+    function colorForItem(item, selected, hovered) {
+      if (selected) return COLORS.yellow;
+      if (hovered) return item.type === "folder" ? COLORS.yellow : COLORS.green;
+      if (item.id === "security" || item.folderId === "security") return COLORS.redDim;
+      if (item.type === "folder" && item.color === "#ffff00") return [0.85, 0.8, 0.0, 1.0];
+      if (item.type === "folder" && item.color === "#00e5ff") return [0.0, 0.55, 0.52, 1.0];
+      return item.type === "folder" ? COLORS.dimGreen : COLORS.green;
+    }
+
+    function computeLayout(items) {
+      const searchActive = Boolean(state.search.trim());
+      const folder = currentFolder();
+      const layout = [];
+
+      if (items.length === 0) return layout;
+
+      if (!folder && !searchActive && items.every((item) => item.type === "folder")) {
+        const radiusX = 4.8;
+        const radiusZ = 3.25;
+        items.forEach((item, index) => {
+          const angle = (Math.PI * 2 * index) / items.length - Math.PI / 2;
+          layout.push({
+            item,
+            index,
+            position: [Math.cos(angle) * radiusX, 0.88, Math.sin(angle) * radiusZ],
+            radius: 1.08,
+            yaw: -angle + Math.PI / 2,
+            scale: 1.08
+          });
+        });
+        return layout;
+      }
+
+      if (folder && !searchActive) {
+        if (items.length > 7) {
+          const columns = Math.ceil(Math.sqrt(items.length * 1.28));
+          const rows = Math.ceil(items.length / columns);
+          const spacingX = 1.62;
+          const spacingZ = 1.38;
+          items.forEach((item, index) => {
+            const col = index % columns;
+            const row = Math.floor(index / columns);
+            const rowBias = rows <= 2 ? 0.15 : 0;
+            layout.push({
+              item,
+              index,
+              position: [
+                (col - (columns - 1) / 2) * spacingX,
+                0.78,
+                (row - (rows - 1) / 2) * spacingZ + rowBias
+              ],
+              radius: 0.78,
+              yaw: (col - (columns - 1) / 2) * -0.04,
+              scale: 0.88
+            });
+          });
+          return layout;
+        }
+
+        const spacing = 1.95;
+        items.forEach((item, index) => {
+          const offset = index - (items.length - 1) / 2;
+          layout.push({
+            item,
+            index,
+            position: [offset * spacing, 0.78, Math.abs(offset) * 0.45],
+            radius: 0.82,
+            yaw: -0.08 * offset,
+            scale: 1
+          });
+        });
+        return layout;
+      }
+
+      const columns = items.length > 24 ? 7 : items.length > 12 ? 5 : Math.min(4, Math.max(1, items.length));
+      const spacingX = items.length > 24 ? 1.45 : 1.7;
+      const spacingZ = items.length > 24 ? 1.34 : 1.48;
+      const rows = Math.ceil(items.length / columns);
+      items.forEach((item, index) => {
+        const col = index % columns;
+        const row = Math.floor(index / columns);
+        layout.push({
+          item,
+          index,
+          position: [
+            (col - (columns - 1) / 2) * spacingX,
+            0.76,
+            (row - (rows - 1) / 2) * spacingZ
+          ],
+          radius: item.type === "folder" ? 1.0 : 0.75,
+          yaw: 0,
+          scale: item.type === "folder" ? 0.95 : 0.88
+        });
+      });
+      return layout;
+    }
+
+    function selectNode(id, focusCssNode = false) {
+      if (!id || !nodesById.has(id)) return;
+      state.selectedId = id;
+      updateDetails();
+      updateLabelState();
+      updateCssSelection();
+      if (focusCssNode) {
+        document.querySelector(`[data-css-node-id="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+      }
+    }
+
+    function activateNode(item = nodesById.get(state.selectedId)) {
+      if (!item) return;
+      if (item.type === "folder") {
+        enterFolder(item.id);
+        return;
+      }
+      window.open(item.url, "_blank", "noopener,noreferrer");
+      els.footerStatus.textContent = `Launched ${item.title} in a new tab.`;
+    }
+
+    function enterFolder(id) {
+      if (!folders.some((folder) => folder.id === id)) return;
+      state.folderId = id;
+      state.search = "";
+      els.searchInput.value = "";
+      state.selectedId = null;
+      state.hoveredId = null;
+      resetCamera({ keepDistance: true });
+      rebuildScene();
+    }
+
+    function goRoot(clearSearch = true) {
+      state.folderId = null;
+      if (clearSearch) {
+        state.search = "";
+        els.searchInput.value = "";
+      }
+      state.selectedId = null;
+      state.hoveredId = null;
+      resetCamera({ keepDistance: true });
+      rebuildScene();
+    }
+
+    function goBack() {
+      if (state.folderId) {
+        goRoot();
+        return;
+      }
+      if (state.search) {
+        state.search = "";
+        els.searchInput.value = "";
+        rebuildScene();
+      }
+    }
+
+    function setMode(mode) {
+      state.mode = mode === "icons" ? "icons" : "legacy";
+      localStorage.setItem(STORAGE_MODE, state.mode);
+      els.app.dataset.mode = state.mode;
+      els.legacyButton.classList.toggle("is-active", state.mode === "legacy");
+      els.iconsButton.classList.toggle("is-active", state.mode === "icons");
+      els.selectedMode.textContent = state.mode === "icons" ? "3D Icons" : "Legacy";
+      rebuildCssNodes();
+      updateDetails();
+    }
+
+    function resetCamera(options = {}) {
+      const distance = options.keepDistance ? state.camera.distance : defaultCamera.distance;
+      state.camera = {
+        ...structuredClone(defaultCamera),
+        distance
+      };
+      saveCamera();
+    }
+
+    function moveSelection(delta) {
+      if (!state.items.length) return;
+      const index = Math.max(0, state.items.findIndex((item) => item.id === state.selectedId));
+      const next = (index + delta + state.items.length) % state.items.length;
+      selectNode(state.items[next].id, true);
+      els.footerStatus.textContent = `Selected ${state.items[next].title}.`;
+    }
+
+    function selectRandom() {
+      if (!state.items.length) return;
+      const item = state.items[Math.floor(Math.random() * state.items.length)];
+      selectNode(item.id, true);
+      els.footerStatus.textContent = `Random select: ${item.title}.`;
+    }
+
+    function setHelp(open) {
+      state.helpOpen = open;
+      els.helpOverlay.classList.toggle("is-open", open);
+      if (open) els.closeHelpButton.focus({ preventScroll: true });
+    }
+
+    function rebuildScene() {
+      state.items = visibleItems();
+      state.renderItems = computeLayout(state.items);
+      if (!state.items.some((item) => item.id === state.selectedId)) {
+        state.selectedId = state.items[0]?.id || null;
+      }
+      rebuildLabels();
+      rebuildCssNodes();
+      renderBreadcrumb();
+      renderFolderList();
+      updateSceneText();
+      updateDetails();
+    }
+
+    function rebuildLabels() {
+      els.labelLayer.innerHTML = "";
+      state.labels.clear();
+      state.renderItems.forEach((entry) => {
+        const item = entry.item;
+        const label = document.createElement("div");
+        label.className = `node-label ${item.type} ${item.id === "security" || item.folderId === "security" ? "security" : ""}`;
+        label.dataset.labelId = item.id;
+        label.style.setProperty("--badge-color", item.type === "folder" ? safeCssColor(item.color) : safeCssColor(item.color));
+        label.innerHTML = item.type === "folder"
+          ? `<span class="badge"><span class="icon-fallback">${item.children.length}</span></span><span class="text">${item.title}</span>`
+          : `<span class="badge"><img class="site-icon" src="${item.iconUrl}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="icon-fallback">${item.initials}</span></span><span class="text">${item.title}</span>`;
+        label.querySelector(".site-icon")?.addEventListener("error", () => {
+          label.classList.add("icon-missing");
+        });
+        els.labelLayer.appendChild(label);
+        state.labels.set(item.id, label);
+      });
+      updateLabelState();
+    }
+
+    function rebuildCssNodes() {
+      els.cssNodeLayer.innerHTML = "";
+      state.renderItems.forEach((entry) => {
+        const item = entry.item;
+        const node = document.createElement("button");
+        node.type = "button";
+        node.className = `css-node ${item.type}${state.mode === "icons" ? " icon-mode" : ""}`;
+        node.dataset.cssNodeId = item.id;
+        node.style.setProperty("--badge-color", safeCssColor(item.color));
+        node.innerHTML = item.type === "folder"
+          ? `<span class="css-node-core"><span class="icon-fallback">${item.children.length}</span></span><span class="css-node-label">${item.title}</span>`
+          : `<span class="css-node-core"><img class="site-icon" src="${item.iconUrl}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="icon-fallback">${item.initials}</span></span><span class="css-node-label">${item.title}</span>`;
+        node.querySelector(".site-icon")?.addEventListener("error", () => {
+          node.classList.add("icon-missing");
+        });
+        node.setAttribute("aria-label", item.type === "folder" ? `Open folder ${item.title}` : `Launch ${item.title}`);
+        node.addEventListener("click", () => selectNode(item.id));
+        node.addEventListener("dblclick", () => activateNode(item));
+        els.cssNodeLayer.appendChild(node);
+      });
+      updateCssSelection();
+    }
+
+    function updateCssSelection() {
+      document.querySelectorAll(".css-node").forEach((node) => {
+        node.classList.toggle("is-selected", node.dataset.cssNodeId === state.selectedId);
+      });
+    }
+
+    function renderBreadcrumb() {
+      const folder = currentFolder();
+      els.breadcrumb.innerHTML = "";
+
+      const rootItem = document.createElement("li");
+      const rootButton = document.createElement("button");
+      rootButton.type = "button";
+      rootButton.textContent = "Root";
+      rootButton.addEventListener("click", () => goRoot());
+      rootItem.appendChild(rootButton);
+      els.breadcrumb.appendChild(rootItem);
+
+      if (folder) {
+        const folderItem = document.createElement("li");
+        const folderButton = document.createElement("button");
+        folderButton.type = "button";
+        folderButton.textContent = folder.title;
+        folderButton.addEventListener("click", () => enterFolder(folder.id));
+        folderItem.appendChild(folderButton);
+        els.breadcrumb.appendChild(folderItem);
+      }
+
+      els.pathMode.textContent = folder ? folder.title : "Root";
+    }
+
+    function renderFolderList() {
+      els.folderList.innerHTML = "";
+      folders.forEach((folder) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "folder-row";
+        row.classList.toggle("is-current", folder.id === state.folderId);
+        row.innerHTML = `<span>${folder.title}</span><span>${folder.children.length}</span>`;
+        row.title = folder.tagline;
+        row.addEventListener("click", () => enterFolder(folder.id));
+        els.folderList.appendChild(row);
+      });
+    }
+
+    function updateSceneText() {
+      const folder = currentFolder();
+      const query = state.search.trim();
+      const searchLabel = query ? ` / search "${query}"` : "";
+      els.statusLine.textContent = `${folders.length} folders / ${allBookmarks.length} bookmarks online`;
+      els.folderSummary.textContent = `${folders.length}/${allBookmarks.length}`;
+      els.sceneTitle.textContent = folder ? folder.title : "Root Folder Grid";
+      els.sceneMeta.textContent = `${state.items.length} visible${searchLabel}`;
+      els.footerStatus.textContent = folder
+        ? `Inside ${folder.title}. Double-click a bookmark to launch it.`
+        : "Ready. Double-click a folder to enter, or a bookmark to launch.";
+    }
+
+    function updateDetails() {
+      const selected = nodesById.get(state.selectedId);
+      els.selectedMode.textContent = state.mode === "icons" ? "3D Icons" : "Legacy";
+      els.selectedBadge.className = "selected-badge";
+
+      if (!selected) {
+        els.selectedBadge.textContent = "--";
+        els.selectedTitle.textContent = "No node selected";
+        els.selectedUrl.textContent = "Choose a folder or bookmark.";
+        els.selectedType.textContent = "none";
+        els.selectedFolder.textContent = "root";
+        els.selectedDomain.textContent = "--";
+        els.selectedUrlShort.textContent = "--";
+        els.tagList.innerHTML = "";
+        return;
+      }
+
+      const owningFolder = folderFor(selected);
+      const isSecurity = selected.id === "security" || selected.folderId === "security";
+      els.selectedBadge.textContent = selected.type === "folder" ? selected.children.length : selected.initials;
+      els.selectedBadge.classList.toggle("folder", selected.type === "folder");
+      els.selectedBadge.classList.toggle("security", isSecurity);
+      els.selectedBadge.style.background = isSecurity ? "" : safeCssColor(selected.type === "folder" ? selected.color : selected.color);
+      els.selectedTitle.textContent = selected.title;
+      els.selectedUrl.textContent = selected.type === "folder" ? selected.tagline : selected.url;
+      els.selectedType.textContent = shortType(selected);
+      els.selectedFolder.textContent = selected.type === "folder" ? "root" : owningFolder?.title || "--";
+      els.selectedDomain.textContent = selected.domain || "--";
+      els.selectedUrlShort.textContent = selected.url || "--";
+      els.tagList.innerHTML = "";
+      (selected.tags || []).forEach((tag) => {
+        const chip = document.createElement("span");
+        chip.className = "tag";
+        chip.textContent = tag;
+        els.tagList.appendChild(chip);
+      });
+    }
+
+    function updateLabelState() {
+      state.labels.forEach((label, id) => {
+        label.classList.toggle("is-selected", id === state.selectedId);
+        label.classList.toggle("is-hovered", id === state.hoveredId);
+      });
+    }
+
+    function assertData() {
+      const errors = [];
+      if (folders.length < 10) errors.push("Expected at least 10 folders.");
+      if (allBookmarks.length < 50) errors.push("Expected at least 50 bookmarks.");
+      folders.forEach((folder) => {
+        if (!folder.children.length) errors.push(`${folder.title} has no bookmarks.`);
+        folder.children.forEach((child) => {
+          if (!child.url.startsWith("https://")) errors.push(`${child.title} is not https.`);
+        });
+      });
+      if (errors.length) {
+        els.footerStatus.innerHTML = `<span class="warning">${errors.join(" ")}</span>`;
+        console.error(errors);
+      }
+    }
+
+    function mat4Identity() {
+      return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    }
+
+    function mat4Multiply(a, b) {
+      const out = new Array(16);
+      for (let row = 0; row < 4; row += 1) {
+        for (let col = 0; col < 4; col += 1) {
+          out[col * 4 + row] =
+            a[0 * 4 + row] * b[col * 4 + 0] +
+            a[1 * 4 + row] * b[col * 4 + 1] +
+            a[2 * 4 + row] * b[col * 4 + 2] +
+            a[3 * 4 + row] * b[col * 4 + 3];
+        }
+      }
+      return out;
+    }
+
+    function mat4Translate(tx, ty, tz) {
+      return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, tx, ty, tz, 1];
+    }
+
+    function mat4Scale(sx, sy, sz) {
+      return [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, 0, 0, 0, 1];
+    }
+
+    function mat4RotateY(rad) {
+      const c = Math.cos(rad);
+      const s = Math.sin(rad);
+      return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1];
+    }
+
+    function mat4RotateX(rad) {
+      const c = Math.cos(rad);
+      const s = Math.sin(rad);
+      return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1];
+    }
+
+    function perspective(fovY, aspect, near, far) {
+      const f = 1 / Math.tan(fovY / 2);
+      const nf = 1 / (near - far);
+      return [
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, (2 * far * near) * nf, 0
+      ];
+    }
+
+    function lookAt(eye, center, up) {
+      const z = normalize(subtract(eye, center));
+      const x = normalize(cross(up, z));
+      const y = cross(z, x);
+      return [
+        x[0], y[0], z[0], 0,
+        x[1], y[1], z[1], 0,
+        x[2], y[2], z[2], 0,
+        -dot(x, eye), -dot(y, eye), -dot(z, eye), 1
+      ];
+    }
+
+    function mat4Invert(m) {
+      const out = new Array(16);
+      const b00 = m[0] * m[5] - m[1] * m[4];
+      const b01 = m[0] * m[6] - m[2] * m[4];
+      const b02 = m[0] * m[7] - m[3] * m[4];
+      const b03 = m[1] * m[6] - m[2] * m[5];
+      const b04 = m[1] * m[7] - m[3] * m[5];
+      const b05 = m[2] * m[7] - m[3] * m[6];
+      const b06 = m[8] * m[13] - m[9] * m[12];
+      const b07 = m[8] * m[14] - m[10] * m[12];
+      const b08 = m[8] * m[15] - m[11] * m[12];
+      const b09 = m[9] * m[14] - m[10] * m[13];
+      const b10 = m[9] * m[15] - m[11] * m[13];
+      const b11 = m[10] * m[15] - m[11] * m[14];
+      let det = b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
+      if (!det) return mat4Identity();
+      det = 1 / det;
+      out[0] = (m[5] * b11 - m[6] * b10 + m[7] * b09) * det;
+      out[1] = (m[2] * b10 - m[1] * b11 - m[3] * b09) * det;
+      out[2] = (m[13] * b05 - m[14] * b04 + m[15] * b03) * det;
+      out[3] = (m[10] * b04 - m[9] * b05 - m[11] * b03) * det;
+      out[4] = (m[6] * b08 - m[4] * b11 - m[7] * b07) * det;
+      out[5] = (m[0] * b11 - m[2] * b08 + m[3] * b07) * det;
+      out[6] = (m[14] * b02 - m[12] * b05 - m[15] * b01) * det;
+      out[7] = (m[8] * b05 - m[10] * b02 + m[11] * b01) * det;
+      out[8] = (m[4] * b10 - m[5] * b08 + m[7] * b06) * det;
+      out[9] = (m[1] * b08 - m[0] * b10 - m[3] * b06) * det;
+      out[10] = (m[12] * b04 - m[13] * b02 + m[15] * b00) * det;
+      out[11] = (m[9] * b02 - m[8] * b04 - m[11] * b00) * det;
+      out[12] = (m[5] * b07 - m[4] * b09 - m[6] * b06) * det;
+      out[13] = (m[0] * b09 - m[1] * b07 + m[2] * b06) * det;
+      out[14] = (m[13] * b01 - m[12] * b03 - m[14] * b00) * det;
+      out[15] = (m[8] * b03 - m[9] * b01 + m[10] * b00) * det;
+      return out;
+    }
+
+    function transformPoint(m, p) {
+      const x = p[0], y = p[1], z = p[2], w = p[3] ?? 1;
+      return [
+        m[0] * x + m[4] * y + m[8] * z + m[12] * w,
+        m[1] * x + m[5] * y + m[9] * z + m[13] * w,
+        m[2] * x + m[6] * y + m[10] * z + m[14] * w,
+        m[3] * x + m[7] * y + m[11] * z + m[15] * w
+      ];
+    }
+
+    function normalize(v) {
+      const length = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0] / length, v[1] / length, v[2] / length];
+    }
+
+    function subtract(a, b) {
+      return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    }
+
+    function add(a, b) {
+      return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+    }
+
+    function scaleVec(v, scalar) {
+      return [v[0] * scalar, v[1] * scalar, v[2] * scalar];
+    }
+
+    function cross(a, b) {
+      return [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0]
+      ];
+    }
+
+    function dot(a, b) {
+      return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    }
+
+    function createShader(gl, type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        const info = gl.getShaderInfoLog(shader);
+        gl.deleteShader(shader);
+        throw new Error(info || "Shader compilation failed.");
+      }
+      return shader;
+    }
+
+    function createProgram(gl, vertexSource, fragmentSource) {
+      const program = gl.createProgram();
+      gl.attachShader(program, createShader(gl, gl.VERTEX_SHADER, vertexSource));
+      gl.attachShader(program, createShader(gl, gl.FRAGMENT_SHADER, fragmentSource));
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        const info = gl.getProgramInfoLog(program);
+        gl.deleteProgram(program);
+        throw new Error(info || "Program link failed.");
+      }
+      return program;
+    }
+
+    function createMesh(gl, data, mode = gl.TRIANGLES) {
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+
+      const positionBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data.positions), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+      const normalBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, normalBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data.normals), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+      let indexBuffer = null;
+      if (data.indices) {
+        indexBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(data.indices), gl.STATIC_DRAW);
+      }
+
+      gl.bindVertexArray(null);
+      return {
+        vao,
+        mode,
+        count: data.indices ? data.indices.length : data.positions.length / 3,
+        indexed: Boolean(data.indices),
+        indexBuffer
+      };
+    }
+
+    function createBox(width = 1, height = 1, depth = 1) {
+      const x = width / 2;
+      const y = height / 2;
+      const z = depth / 2;
+      const faces = [
+        [[-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z], [0, 0, 1]],
+        [[x, -y, -z], [-x, -y, -z], [-x, y, -z], [x, y, -z], [0, 0, -1]],
+        [[-x, y, z], [x, y, z], [x, y, -z], [-x, y, -z], [0, 1, 0]],
+        [[-x, -y, -z], [x, -y, -z], [x, -y, z], [-x, -y, z], [0, -1, 0]],
+        [[x, -y, z], [x, -y, -z], [x, y, -z], [x, y, z], [1, 0, 0]],
+        [[-x, -y, -z], [-x, -y, z], [-x, y, z], [-x, y, -z], [-1, 0, 0]]
+      ];
+      const positions = [];
+      const normals = [];
+      const indices = [];
+      faces.forEach((face) => {
+        const start = positions.length / 3;
+        face.slice(0, 4).forEach((point) => positions.push(...point));
+        for (let i = 0; i < 4; i += 1) normals.push(...face[4]);
+        indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+      });
+      return { positions, normals, indices };
+    }
+
+    function createHexPrism(radius = 1, depth = 0.48) {
+      const positions = [];
+      const normals = [];
+      const indices = [];
+      const half = depth / 2;
+      const front = [];
+      const back = [];
+
+      for (let i = 0; i < 6; i += 1) {
+        const angle = Math.PI / 6 + (Math.PI * 2 * i) / 6;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+        front.push([x, y, half]);
+        back.push([x, y, -half]);
+      }
+
+      for (let i = 0; i < 6; i += 1) {
+        const next = (i + 1) % 6;
+        const a = front[i];
+        const b = front[next];
+        const c = back[next];
+        const d = back[i];
+        const normal = normalize(cross(subtract(b, a), subtract(d, a)));
+        const start = positions.length / 3;
+        [a, b, c, d].forEach((point) => positions.push(...point));
+        for (let j = 0; j < 4; j += 1) normals.push(...normal);
+        indices.push(start, start + 1, start + 2, start, start + 2, start + 3);
+      }
+
+      let start = positions.length / 3;
+      positions.push(0, 0, half);
+      normals.push(0, 0, 1);
+      front.forEach((point) => {
+        positions.push(...point);
+        normals.push(0, 0, 1);
+      });
+      for (let i = 1; i <= 6; i += 1) indices.push(start, start + i, start + (i % 6) + 1);
+
+      start = positions.length / 3;
+      positions.push(0, 0, -half);
+      normals.push(0, 0, -1);
+      back.forEach((point) => {
+        positions.push(...point);
+        normals.push(0, 0, -1);
+      });
+      for (let i = 1; i <= 6; i += 1) indices.push(start, start + (i % 6) + 1, start + i);
+
+      return { positions, normals, indices };
+    }
+
+    function createGrid(size = 24, step = 1) {
+      const positions = [];
+      const normals = [];
+      for (let i = -size; i <= size; i += step) {
+        positions.push(-size, 0, i, size, 0, i, i, 0, -size, i, 0, size);
+        normals.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0);
+      }
+      positions.push(-size, 1.85, -size, size, 1.85, -size);
+      normals.push(0, 1, 0, 0, 1, 0);
+      return { positions, normals };
+    }
+
+    function createRing(segments = 96) {
+      const positions = [];
+      const normals = [];
+      const indices = [];
+      const outer = 1.25;
+      const inner = 1.08;
+      for (let i = 0; i <= segments; i += 1) {
+        const angle = (Math.PI * 2 * i) / segments;
+        const c = Math.cos(angle);
+        const s = Math.sin(angle);
+        positions.push(c * outer, 0, s * outer, c * inner, 0, s * inner);
+        normals.push(0, 1, 0, 0, 1, 0);
+      }
+      for (let i = 0; i < segments; i += 1) {
+        const a = i * 2;
+        indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+      }
+      return { positions, normals, indices };
+    }
+
+    const vertexSource = `#version 300 es
+      layout(location=0) in vec3 aPosition;
+      layout(location=1) in vec3 aNormal;
+      uniform mat4 uModel;
+      uniform mat4 uView;
+      uniform mat4 uProjection;
+      uniform vec4 uColor;
+      uniform float uGlow;
+      out vec4 vColor;
+      void main() {
+        vec3 normal = normalize(mat3(uModel) * aNormal);
+        vec3 light = normalize(vec3(-0.35, 0.82, 0.44));
+        float shade = max(dot(normal, light), 0.0) * 0.52 + 0.48;
+        vec3 glow = uColor.rgb * uGlow;
+        vColor = vec4(clamp(uColor.rgb * shade + glow, 0.0, 1.0), uColor.a);
+        gl_Position = uProjection * uView * uModel * vec4(aPosition, 1.0);
+      }
+    `;
+
+    const fragmentSource = `#version 300 es
+      precision highp float;
+      in vec4 vColor;
+      out vec4 outColor;
+      void main() {
+        outColor = vColor;
+      }
+    `;
+
+    function initWebGL() {
+      let gl = null;
+      try {
+        gl = els.canvas.getContext("webgl2", {
+          alpha: false,
+          antialias: true,
+          powerPreference: "high-performance"
+        });
+      } catch (error) {
+        console.warn("WebGL2 failed, using CSS fallback.", error);
+      }
+
+      if (!gl) {
+        useCssFallback("Renderer: CSS 3D fallback");
+        return null;
+      }
+
+      const program = createProgram(gl, vertexSource, fragmentSource);
+      const renderer = {
+        gl,
+        program,
+        uniforms: {
+          model: gl.getUniformLocation(program, "uModel"),
+          view: gl.getUniformLocation(program, "uView"),
+          projection: gl.getUniformLocation(program, "uProjection"),
+          color: gl.getUniformLocation(program, "uColor"),
+          glow: gl.getUniformLocation(program, "uGlow")
+        },
+        meshes: {
+          box: createMesh(gl, createBox(1, 1, 1)),
+          slab: createMesh(gl, createBox(1.16, 1.04, 0.36)),
+          tab: createMesh(gl, createBox(0.64, 0.26, 1.12)),
+          slot: createMesh(gl, createBox(0.14, 0.08, 0.05)),
+          hex: createMesh(gl, createHexPrism(0.72, 0.5)),
+          grid: createMesh(gl, createGrid(), gl.LINES),
+          ring: createMesh(gl, createRing())
+        }
+      };
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.clearColor(0, 0, 0, 1);
+      state.renderer = "webgl";
+      els.app.dataset.renderer = "webgl";
+      els.rendererStatus.textContent = "Renderer: WebGL2";
+      return renderer;
+    }
+
+    function useCssFallback(message = "Renderer: CSS 3D fallback") {
+      state.renderer = "css";
+      els.app.dataset.renderer = "css";
+      els.rendererStatus.textContent = message;
+      els.footerStatus.textContent = "WebGL context unavailable. CSS 3D fallback is active.";
+      rebuildCssNodes();
+    }
+
+    const renderer = initWebGL();
+
+    function resizeCanvas(gl) {
+      const rect = els.sceneShell.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.max(1, Math.floor(rect.width * dpr));
+      const height = Math.max(1, Math.floor(rect.height * dpr));
+      if (els.canvas.width !== width || els.canvas.height !== height) {
+        els.canvas.width = width;
+        els.canvas.height = height;
+        els.canvas.style.width = `${rect.width}px`;
+        els.canvas.style.height = `${rect.height}px`;
+      }
+      gl.viewport(0, 0, width, height);
+      return { width, height, cssWidth: rect.width, cssHeight: rect.height };
+    }
+
+    function updateCameraMatrices(width, height) {
+      const camera = state.camera;
+      const cosPitch = Math.cos(camera.pitch);
+      const eye = [
+        camera.target[0] + Math.sin(camera.yaw) * cosPitch * camera.distance,
+        camera.target[1] + Math.sin(camera.pitch) * camera.distance,
+        camera.target[2] + Math.cos(camera.yaw) * cosPitch * camera.distance
+      ];
+      state.cameraPosition = eye;
+      state.view = lookAt(eye, camera.target, [0, 1, 0]);
+      state.projection = perspective(Math.PI / 4, width / Math.max(1, height), 0.1, 100);
+      state.viewProjection = mat4Multiply(state.projection, state.view);
+    }
+
+    function drawMesh(gl, mesh, model, color, glow = 0) {
+      gl.uniformMatrix4fv(renderer.uniforms.model, false, new Float32Array(model));
+      gl.uniform4fv(renderer.uniforms.color, new Float32Array(color));
+      gl.uniform1f(renderer.uniforms.glow, glow);
+      gl.bindVertexArray(mesh.vao);
+      if (mesh.indexed) {
+        gl.drawElements(mesh.mode, mesh.count, gl.UNSIGNED_SHORT, 0);
+      } else {
+        gl.drawArrays(mesh.mode, 0, mesh.count);
+      }
+    }
+
+    function composeModel(position, rotationY, scale, extra = mat4Identity()) {
+      return mat4Multiply(
+        mat4Translate(position[0], position[1], position[2]),
+        mat4Multiply(mat4RotateY(rotationY), mat4Multiply(mat4Scale(scale[0], scale[1], scale[2]), extra))
+      );
+    }
+
+    function drawFolder(gl, entry, time, selected, hovered) {
+      const item = entry.item;
+      const bob = Math.sin(time * 0.0017 + entry.index) * 0.045;
+      const basePosition = [entry.position[0], entry.position[1] + bob, entry.position[2]];
+      const baseColor = colorForItem(item, selected, hovered);
+      const glow = selected ? 0.32 : hovered ? 0.22 : 0.04;
+      const yaw = entry.yaw + Math.sin(time * 0.0004 + entry.index) * 0.035;
+      const scale = entry.scale;
+
+      drawMesh(gl, renderer.meshes.box, composeModel(add(basePosition, [0, 0.02, 0]), yaw, [1.62 * scale, 0.72 * scale, 1.12 * scale]), baseColor, glow);
+      drawMesh(gl, renderer.meshes.box, composeModel(add(basePosition, [0, 0.43 * scale, 0]), yaw, [1.82 * scale, 0.16 * scale, 1.22 * scale]), selected ? COLORS.yellow : COLORS.green, glow);
+      drawMesh(gl, renderer.meshes.tab, composeModel(add(basePosition, [-0.45 * scale, 0.65 * scale, 0]), yaw, [scale, scale, scale]), selected ? COLORS.yellow : COLORS.dimGreen, glow);
+
+      for (let i = 0; i < 5; i += 1) {
+        const offset = (i - 2) * 0.24 * scale;
+        drawMesh(gl, renderer.meshes.slot, composeModel(add(basePosition, [offset, 0.08 * scale, 0.59 * scale]), yaw, [scale, scale, scale]), selected ? COLORS.yellow : COLORS.black, selected ? 0.24 : 0.02);
+      }
+    }
+
+    function drawBookmark(gl, entry, time, selected, hovered) {
+      const item = entry.item;
+      const bob = Math.sin(time * 0.0019 + entry.index * 0.7) * 0.05;
+      const basePosition = [entry.position[0], entry.position[1] + bob, entry.position[2]];
+      const baseColor = selected ? COLORS.yellow : hovered ? COLORS.green : item.folderId === "security" ? COLORS.redDim : COLORS.green;
+      const glow = selected ? 0.36 : hovered ? 0.24 : 0.05;
+      const yaw = entry.yaw + Math.sin(time * 0.00055 + entry.index) * 0.08;
+
+      if (state.mode === "icons") {
+        const badge = cssColorToVec(item.color);
+        drawMesh(gl, renderer.meshes.slab, composeModel(basePosition, yaw + 0.25, [entry.scale, entry.scale, entry.scale]), baseColor, glow);
+        drawMesh(gl, renderer.meshes.slab, composeModel(add(basePosition, [0, 0, 0.22]), yaw + 0.25, [entry.scale * 0.72, entry.scale * 0.72, entry.scale * 0.18]), selected ? COLORS.yellow : badge, selected ? 0.35 : 0.12);
+      } else {
+        drawMesh(gl, renderer.meshes.hex, composeModel(basePosition, yaw, [entry.scale, entry.scale, entry.scale]), baseColor, glow);
+        drawMesh(gl, renderer.meshes.hex, composeModel(add(basePosition, [0, 0, 0.08]), yaw, [entry.scale * 0.62, entry.scale * 0.62, entry.scale * 0.16]), selected ? COLORS.yellow : COLORS.black, selected ? 0.26 : 0);
+      }
+    }
+
+    function drawSelectedRing(gl, time) {
+      const selectedEntry = state.renderItems.find((entry) => entry.item.id === state.selectedId);
+      if (!selectedEntry) return;
+      const spin = time * 0.0012;
+      const scale = selectedEntry.item.type === "folder" ? 1.14 : 0.84;
+      const position = [selectedEntry.position[0], 0.08, selectedEntry.position[2]];
+      const model = composeModel(position, spin, [scale, scale, scale], mat4RotateX(0));
+      drawMesh(gl, renderer.meshes.ring, model, COLORS.yellow, 0.45);
+    }
+
+    function renderWebGL(time) {
+      if (!renderer) return;
+      const gl = renderer.gl;
+      if (gl.isContextLost()) {
+        useCssFallback("Renderer: CSS 3D fallback");
+        return;
+      }
+      const size = resizeCanvas(gl);
+      updateCameraMatrices(size.width, size.height);
+
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(renderer.program);
+      gl.uniformMatrix4fv(renderer.uniforms.view, false, new Float32Array(state.view));
+      gl.uniformMatrix4fv(renderer.uniforms.projection, false, new Float32Array(state.projection));
+
+      drawMesh(gl, renderer.meshes.grid, mat4Translate(0, -0.08, 0), [0.0, 0.62, 0.0, 0.54], 0.02);
+      drawSelectedRing(gl, time);
+
+      state.renderItems.forEach((entry) => {
+        const selected = entry.item.id === state.selectedId;
+        const hovered = entry.item.id === state.hoveredId;
+        if (entry.item.type === "folder") {
+          drawFolder(gl, entry, time, selected, hovered);
+        } else {
+          drawBookmark(gl, entry, time, selected, hovered);
+        }
+      });
+
+      updateLabels(size.cssWidth, size.cssHeight);
+    }
+
+    function updateLabels(width, height) {
+      state.renderItems.forEach((entry) => {
+        const label = state.labels.get(entry.item.id);
+        if (!label) return;
+        const point = transformPoint(state.viewProjection, [entry.position[0], entry.position[1] + 1.0, entry.position[2], 1]);
+        if (point[3] <= 0) {
+          label.style.opacity = "0";
+          return;
+        }
+        const ndcX = point[0] / point[3];
+        const ndcY = point[1] / point[3];
+        const ndcZ = point[2] / point[3];
+        if (Math.abs(ndcX) > 1.28 || Math.abs(ndcY) > 1.28 || ndcZ < -1 || ndcZ > 1.2) {
+          label.style.opacity = "0";
+          return;
+        }
+        const x = (ndcX * 0.5 + 0.5) * width;
+        const y = (-ndcY * 0.5 + 0.5) * height;
+        const opacity = clamp(1.14 - ndcZ * 0.56, 0.36, 1);
+        label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+        label.style.opacity = String(opacity);
+        label.style.zIndex = String(Math.round((1 - ndcZ) * 1000));
+      });
+    }
+
+    function renderCssFallback() {
+      const rect = els.sceneShell.getBoundingClientRect();
+      const yawDeg = state.camera.yaw * 180 / Math.PI;
+      const pitchDeg = state.camera.pitch * 180 / Math.PI;
+      const scale = clamp(10 / state.camera.distance, 0.64, 1.62);
+      els.cssNodeLayer.style.transform = `translate3d(${state.camera.target[0] * -42}px, ${state.camera.target[1] * 22}px, 0) rotateX(${pitchDeg}deg) rotateY(${yawDeg}deg) scale(${scale})`;
+      state.renderItems.forEach((entry) => {
+        const node = document.querySelector(`[data-css-node-id="${CSS.escape(entry.item.id)}"]`);
+        if (!node) return;
+        node.style.setProperty("--x", `${entry.position[0] * 72}px`);
+        node.style.setProperty("--y", `${entry.position[2] * 46}px`);
+        node.style.setProperty("--z", `${entry.position[1] * 72}px`);
+        node.style.setProperty("--scale", `${entry.scale}`);
+      });
+      els.cssScene.style.width = `${rect.width}px`;
+      els.cssScene.style.height = `${rect.height}px`;
+    }
+
+    function frame(time) {
+      state.lastFrame = time;
+      if (state.renderer === "webgl") renderWebGL(time);
+      if (state.renderer === "css") renderCssFallback();
+      requestAnimationFrame(frame);
+    }
+
+    function rayFromPointer(event) {
+      const rect = els.canvas.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+      const y = -(((event.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
+      const inverse = mat4Invert(state.viewProjection);
+      const near = transformPoint(inverse, [x, y, -1, 1]);
+      const far = transformPoint(inverse, [x, y, 1, 1]);
+      const n = [near[0] / near[3], near[1] / near[3], near[2] / near[3]];
+      const f = [far[0] / far[3], far[1] / far[3], far[2] / far[3]];
+      return { origin: n, direction: normalize(subtract(f, n)) };
+    }
+
+    function intersectSphere(ray, center, radius) {
+      const oc = subtract(ray.origin, center);
+      const b = dot(oc, ray.direction);
+      const c = dot(oc, oc) - radius * radius;
+      const h = b * b - c;
+      if (h < 0) return null;
+      const t = -b - Math.sqrt(h);
+      return t > 0 ? t : null;
+    }
+
+    function pickNode(event) {
+      if (state.renderer !== "webgl") return null;
+      const ray = rayFromPointer(event);
+      let picked = null;
+      let nearest = Infinity;
+      state.renderItems.forEach((entry) => {
+        const center = [entry.position[0], entry.position[1] + 0.18, entry.position[2]];
+        const hit = intersectSphere(ray, center, entry.radius);
+        if (hit !== null && hit < nearest) {
+          nearest = hit;
+          picked = entry.item;
+        }
+      });
+      return picked;
+    }
+
+    function pickCssNode(event) {
+      let picked = null;
+      let nearest = Infinity;
+      document.querySelectorAll(".css-node").forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        const padding = 18;
+        if (
+          event.clientX < rect.left - padding ||
+          event.clientX > rect.right + padding ||
+          event.clientY < rect.top - padding ||
+          event.clientY > rect.bottom + padding
+        ) {
+          return;
+        }
+        const dx = event.clientX - (rect.left + rect.width / 2);
+        const dy = event.clientY - (rect.top + rect.height / 2);
+        const distance = dx * dx + dy * dy;
+        if (distance < nearest) {
+          nearest = distance;
+          picked = nodesById.get(node.dataset.cssNodeId) || null;
+        }
+      });
+      return picked;
+    }
+
+    function bindPointerEvents() {
+      const target = els.sceneShell;
+
+      target.addEventListener("contextmenu", (event) => event.preventDefault());
+
+      target.addEventListener("pointerdown", (event) => {
+        target.setPointerCapture?.(event.pointerId);
+        const pan = event.button === 2 || event.shiftKey;
+        state.drag = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          lastX: event.clientX,
+          lastY: event.clientY,
+          pan,
+          moved: false
+        };
+        els.canvas.classList.add("is-dragging");
+      });
+
+      target.addEventListener("pointermove", (event) => {
+        if (state.drag && state.drag.pointerId === event.pointerId) {
+          const dx = event.clientX - state.drag.lastX;
+          const dy = event.clientY - state.drag.lastY;
+          if (Math.abs(event.clientX - state.drag.startX) + Math.abs(event.clientY - state.drag.startY) > 4) {
+            state.drag.moved = true;
+          }
+          state.drag.lastX = event.clientX;
+          state.drag.lastY = event.clientY;
+
+          if (state.drag.pan || event.shiftKey) {
+            const panScale = state.camera.distance * 0.0018;
+            const right = [Math.cos(state.camera.yaw), 0, -Math.sin(state.camera.yaw)];
+            const up = [0, 1, 0];
+            state.camera.target = add(state.camera.target, add(scaleVec(right, -dx * panScale), scaleVec(up, dy * panScale)));
+          } else {
+            state.camera.yaw -= dx * 0.006;
+            state.camera.pitch = clamp(state.camera.pitch - dy * 0.0048, 0.35, 1.05);
+          }
+          saveCamera();
+          return;
+        }
+
+        if (state.renderer === "webgl") {
+          const hit = pickNode(event);
+          const nextHover = hit?.id || null;
+          if (nextHover !== state.hoveredId) {
+            state.hoveredId = nextHover;
+            updateLabelState();
+          }
+        }
+      });
+
+      target.addEventListener("pointerup", (event) => {
+        const drag = state.drag;
+        state.drag = null;
+        els.canvas.classList.remove("is-dragging");
+        target.releasePointerCapture?.(event.pointerId);
+        if (!drag || drag.moved) return;
+        if (state.renderer === "webgl") {
+          const hit = pickNode(event);
+          if (hit) selectNode(hit.id);
+        } else {
+          const hit = pickCssNode(event);
+          if (hit) selectNode(hit.id);
+        }
+      });
+
+      target.addEventListener("pointercancel", () => {
+        state.drag = null;
+        els.canvas.classList.remove("is-dragging");
+      });
+
+      target.addEventListener("wheel", (event) => {
+        event.preventDefault();
+        const factor = Math.exp(event.deltaY * 0.001);
+        state.camera.distance = clamp(state.camera.distance * factor, state.camera.minDistance, state.camera.maxDistance);
+        saveCamera();
+      }, { passive: false });
+
+      target.addEventListener("dblclick", (event) => {
+        if (state.renderer === "webgl") {
+          const hit = pickNode(event);
+          if (hit) activateNode(hit);
+        } else {
+          const hit = pickCssNode(event);
+          if (hit) activateNode(hit);
+        }
+      });
+
+      els.canvas.addEventListener("webglcontextlost", (event) => {
+        event.preventDefault();
+        useCssFallback("Renderer: CSS 3D fallback");
+      });
+    }
+
+    function bindUiEvents() {
+      [els.legacyButton, els.iconsButton].forEach((button) => {
+        button.addEventListener("click", () => setMode(button.dataset.mode));
+      });
+
+      els.searchInput.addEventListener("input", (event) => {
+        state.search = event.target.value;
+        state.selectedId = null;
+        state.hoveredId = null;
+        rebuildScene();
+      });
+
+      els.resetButton.addEventListener("click", () => {
+        resetCamera();
+        els.footerStatus.textContent = "Camera reset.";
+      });
+      els.openButton.addEventListener("click", () => activateNode());
+      els.openButtonTop.addEventListener("click", () => activateNode());
+      els.backButton.addEventListener("click", goBack);
+      els.rootButton.addEventListener("click", () => goRoot());
+      els.randomButton.addEventListener("click", selectRandom);
+      els.helpButton.addEventListener("click", () => setHelp(true));
+      els.closeHelpButton.addEventListener("click", () => setHelp(false));
+      els.helpOverlay.addEventListener("click", (event) => {
+        if (event.target === els.helpOverlay) setHelp(false);
+      });
+
+      window.addEventListener("resize", () => {
+        rebuildScene();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        const tag = document.activeElement?.tagName;
+        const typing = tag === "INPUT" || tag === "TEXTAREA";
+
+        if (event.key === "?" && !typing) {
+          event.preventDefault();
+          setHelp(!state.helpOpen);
+          return;
+        }
+
+        if (event.key === "Escape") {
+          event.preventDefault();
+          if (state.helpOpen) {
+            setHelp(false);
+          } else {
+            goBack();
+          }
+          return;
+        }
+
+        if (typing) return;
+
+        if (event.key === "/") {
+          event.preventDefault();
+          els.searchInput.focus();
+        } else if (event.key === "1") {
+          event.preventDefault();
+          setMode("legacy");
+        } else if (event.key === "2") {
+          event.preventDefault();
+          setMode("icons");
+        } else if (event.key.toLowerCase() === "r") {
+          event.preventDefault();
+          resetCamera();
+          els.footerStatus.textContent = "Camera reset.";
+        } else if (event.key === "Enter") {
+          event.preventDefault();
+          activateNode();
+        } else if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+          event.preventDefault();
+          moveSelection(1);
+        } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+          event.preventDefault();
+          moveSelection(-1);
+        }
+      });
+    }
+
+    assertData();
+    setMode(state.mode);
+    rebuildScene();
+    bindPointerEvents();
+    bindUiEvents();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
