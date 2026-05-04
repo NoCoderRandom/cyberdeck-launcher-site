@@ -591,6 +591,31 @@
       text-shadow: var(--glow-yellow);
     }
 
+    .css-node.bookmark.icon-mode .css-node-label {
+      bottom: -7px;
+      padding: 0;
+      color: var(--cd-white);
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-shadow:
+        0 0 3px #000,
+        0 0 8px rgba(0, 255, 0, 0.9),
+        0 0 18px rgba(0, 0, 0, 0.95);
+    }
+
+    .css-node.bookmark.icon-mode.is-selected .css-node-label,
+    .css-node.bookmark.icon-mode:hover .css-node-label,
+    .css-node.bookmark.icon-mode:focus-visible .css-node-label {
+      color: var(--cd-yellow);
+      text-shadow:
+        0 0 3px #000,
+        0 0 10px rgba(255, 255, 0, 0.95),
+        0 0 22px rgba(255, 255, 0, 0.38);
+    }
+
     .css-node.is-selected .css-node-core,
     .css-node:hover .css-node-core,
     .css-node:focus-visible .css-node-core {
